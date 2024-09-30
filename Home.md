@@ -1,59 +1,27 @@
-// Function to find the servicers under the same enterprise as the selected client
-function getServicersForSelectedClient(tree, selectedClient) {
-    let selectedEnterprise = null;
-
-    // Function to find the enterprise containing the selected client
-    function findEnterpriseContainingClient(node) {
-        if (node.nodeType === 'Enterprise') {
-            // Traverse the enterprise's children to find the client
-            for (let servicer of node.children) {
-                if (servicer.nodeType === 'Servicer') {
-                    for (let agent of servicer.children) {
-                        if (agent.nodeType === 'Agent') {
-                            for (let client of agent.children) {
-                                if (client.nodeType === 'Client' && client.name === selectedClient.name) {
-                                    // We've found the client, return the current enterprise (node)
-                                    return node;
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        return null;
-    }
-
-    // Traverse the tree to find the matching enterprise
-    for (let enterprise of tree) {
-        selectedEnterprise = findEnterpriseContainingClient(enterprise);
-        if (selectedEnterprise) break;
-    }
-
-    // Now we need to collect all servicers under the found enterprise
-    let servicers = [];
-    if (selectedEnterprise) {
-        for (let servicer of selectedEnterprise.children) {
-            if (servicer.nodeType === 'Servicer') {
-                servicers.push(servicer);
-            }
-        }
-    }
-
-    return servicers;
-}
-
-// Example tree structure
-const treeData = [
-    {
-        nodeType: 'Enterprise',
-        name: 'Enterprise 1',
-        children: [
-            {
-                nodeType: 'Servicer',
-                name: 'Servicer 1',
-                children: [
-                    {
-                        nodeType: 'Agent',
-                        name: 'Agent 1',
-                        children:
+<div id="tree-root" ui-tree="$root.treeOptions" data-nodrop-enabled="true">
+                                        <ol ui-tree-nodes ng-model="fxModuleService.servicerNodesForClient">
+                                            <li ng-repeat="clientNode in fxModuleService.servicerNodesForClient" ui-tree-node data-type="top-level">
+                                                <div ui-tree-handle data-nodrop-enabled="true" data-nodrag>
+                                                    <a class="btn btn-success btn-xs" ng-if="clientNode.children && clientNode.children.length > 0" ng-click="$root.toggle(this)">
+                                                        <span class="fa" ng-class="{'fa-plus': collapsed,'fa-minus': !collapsed}"></span>
+                                                    </a>
+                                                    <span ng-bind="clientNode.name"></span>
+                                                    <span>-</span>
+                                                    <span ng-bind="clientNode.nodeType"></span>
+                                                </div>
+                                                <ol ui-tree-nodes ng-model="clientNode.children" ng-class="{'d-none': collapsed}">
+                                                    <li ng-if="clientNode.children.length > 0" ng-repeat="innerNode in clientNode.children" ui-tree-node data-type="child">
+                                                        <div ui-tree-handle>
+                                                            <a class="btn btn-success btn-xs" ng-if="innerNode.children && innerNode.children.length > 0" ng-click="$root.toggle(this)">
+                                                                <span class="fa" ng-class="{'fa-plus': collapsed,'fa-minus': !collapsed}"></span>
+                                                            </a>
+                                                            <i class="fa-duotone fa-eye-slash" ng-if="!innerNode.activeStatus"></i>
+                                                            <i class="fa-duotone fa-eye" ng-if="innerNode.activeStatus"></i>
+                                                            <span ng-bind="innerNode.name"></span>
+                                                            <span ng-bind="innerNode.nodeType"></span>
+                                                        </div>
+                                                    </li>
+                                                </ol>
+                                            </li>
+                                        </ol>
+                                    </div>
