@@ -43,26 +43,16 @@
                         <li ui-tree-empty ng-if="innerNode.children.length === 0" class="placeholder">
                             Drop here to add sub-children
                         </li>
+
+                        <li ng-if="innerNode.children.length > 0" ng-repeat="subNode in innerNode.children" ui-tree-node>
+                            <div ui-tree-handle>
+                                <span ng-bind="subNode.name"></span>
+                                <span ng-bind="subNode.nodeType"></span>
+                            </div>
+                        </li>
                     </ol>
                 </li>
             </ol>
         </li>
     </ol>
 </div>
-
-/* Placeholder for empty lists */
-.placeholder {
-    padding: 10px;
-    background-color: #f0f0f0;
-    border: 1px dashed #ccc;
-    text-align: center;
-    color: #999;
-    font-style: italic;
-}
-
-/* Placeholder when a user is dragging over */
-.placeholder.ui-tree-placeholder {
-    background-color: #e0ffe0;
-    border-color: #99cc99;
-    color: #006600;
-}
